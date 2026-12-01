@@ -1,6 +1,6 @@
 import { cp, mkdir, writeFile } from 'node:fs/promises';
 import { languages, stops } from './content.mjs';
-import { legalCopy } from './legal.mjs';
+import { cloudflarePrivacy, legalCopy } from './legal.mjs';
 import { photosByLocation, postcardPhotos } from './photos.mjs';
 
 const escape = (value) => value.replace(/[&<>"']/g, (char) => ({
@@ -13,6 +13,7 @@ const cats = [['jacques', 'Jacques'], ['xena', 'Xena']];
 const albumStops = stops.filter(({id}) => photosByLocation[id]?.length);
 const photos = albumStops.flatMap(({id}) => photosByLocation[id]);
 const photoIndexes = new Map(photos.map(([filename], index) => [filename, index]));
+const cloudflarePreview = process.argv.includes('--cloudflare-preview');
 
 function footer(lang, siteLine) {
   const legal = legalCopy[lang];
@@ -27,6 +28,10 @@ function footer(lang, siteLine) {
 
 function renderLegal(lang, copy, page, preview) {
   const legal = legalCopy[lang];
+  const { scope, sections } = cloudflarePreview ? {
+    scope: cloudflarePrivacy[lang].scope,
+    sections: [cloudflarePrivacy[lang].hosting, ...legal.sections.slice(1)],
+  } : legal;
   const { title, file } = legal[page];
   const otherLang = lang === 'de' ? 'en' : 'de';
   const otherFile = legalCopy[otherLang][page].file;
@@ -55,8 +60,8 @@ ${preview ? '<meta name="robots" content="noindex">' : ''}
 <main class="shell legal-page">
   <a href="./">${legal.back}</a>
   <h1>${title}</h1>
-  <p>${page === 'imprint' ? legal.siteType : legal.scope}</p>
-  ${page === 'privacy' ? legal.sections.map(({ title, paragraphs, sources = [] }) => `<section>
+  <p>${page === 'imprint' ? legal.siteType : scope}</p>
+  ${page === 'privacy' ? sections.map(({ title, paragraphs, sources = [] }) => `<section>
     <h2>${title}</h2>
     ${paragraphs.map((paragraph) => `<p>${escape(paragraph)}</p>`).join('\n    ')}
     ${sources.map(([label, href]) => `<p><a href="${href}">${escape(label)}</a></p>`).join('\n    ')}
@@ -104,6 +109,7 @@ function render(lang, copy, preview = false) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7edda">
+${preview ? '<meta name="robots" content="noindex">' : ''}
 <meta name="description" content="${escape(copy.description)}">
 <title>${copy.brand} · Jacques &amp; Xena</title>
 <link rel="canonical" href="${home}">
@@ -198,7 +204,10 @@ ${footer(lang, copy.siteLine)}
 }
 
 for (const [lang, copy] of Object.entries(languages)) {
-  for (const [directory, preview] of [['dist/' + copy.brand, false], ['dist/preview/' + lang, true]]) {
+  const targets = cloudflarePreview
+    ? [[`dist/cloudflare-preview/${lang}`, true]]
+    : [[`dist/${copy.brand}`, false], [`dist/preview/${lang}`, true]];
+  for (const [directory, preview] of targets) {
     await mkdir(directory, { recursive: true });
     await cp('public/assets', directory + '/assets', { recursive: true });
     await writeFile(directory + '/index.html', render(lang, copy, preview));
@@ -206,4 +215,9 @@ for (const [lang, copy] of Object.entries(languages)) {
       await writeFile(directory + '/' + legalCopy[lang][page].file, renderLegal(lang, copy, page, preview));
     }
   }
+}
+
+if (cloudflarePreview) {
+  await writeFile('dist/cloudflare-preview/_redirects', '/ /de/ 302\n');
+  await writeFile('dist/cloudflare-preview/_headers', '/*\n  X-Robots-Tag: noindex\n');
 }

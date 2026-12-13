@@ -15,6 +15,8 @@ const currentStop = document.querySelector('[data-current-stop]');
 const viewButtons = [...document.querySelectorAll('[data-view]')];
 const playButton = document.querySelector('[data-play]');
 const playLabel = playButton.querySelector('[data-play-label]');
+const soundtrack = document.querySelector('[data-soundtrack]');
+const playStatus = document.querySelector('[data-play-status]');
 const languageLink = document.querySelector('[data-language]');
 const baseLanguageUrl = languageLink.href;
 const steps = [...document.querySelectorAll('[data-step]')];
@@ -42,10 +44,27 @@ const positions = {
   },
 };
 const flightPath = [[13, 69], [34, 25], [64, 13], [94, 36]];
+// Cue points in seconds in The Cats of Meow-ah-beat.
+const tourCues = [
+  [0, 'jacques'],
+  [31.64, 'north-carolina'],
+  [40.68, 'bethesda'],
+  [54.20, 'petworth'],
+  [70.50, 'vermont'],
+  [75.44, 'brooklyn'],
+  [103.24, 'flight'],
+  [122.32, 'friedrichshain'],
+  [143.40, 'moabit'],
+];
+const flightCue = tourCues.findIndex(([, id]) => id === 'flight');
+const silentDuration = 63;
 let selected = -1;
 let view = 'atlantic';
 let player = 'idle';
-let tourTimer;
+let tourFrame;
+let playAttempt;
+let silentFrom;
+let silentElapsed = 0;
 let flightFrame;
 let flightProgress;
 let postcardOrigin;
@@ -264,7 +283,7 @@ function runFlight() {
   flightFrame = requestAnimationFrame(frame);
 }
 
-function select(index, { updateUrl = true, keepView = false, openPostcard = true } = {}) {
+function select(index, { updateUrl = true, keepView = false, openPostcard = true, guided = false } = {}) {
   if (index < 0 || index >= chapters.length) return;
   const previousIndex = selected;
   selected = index;
@@ -289,11 +308,13 @@ function select(index, { updateUrl = true, keepView = false, openPostcard = true
   if (updateUrl && location.hash !== hash) history.pushState(null, '', hash);
   languageLink.href = baseLanguageUrl + hash;
   renderMap(keepView ? view : chapter.view);
-  const previousChapter = chapters[previousIndex];
-  if (previousChapter && index > previousIndex && (!chapter.cat || chapter.cat === previousChapter.cat)) {
+  const previousChapter = guided && chapter.id === 'brooklyn' && chapters[previousIndex]?.id === 'vermont'
+    ? chapters[chapterIndex(start)]
+    : chapters[previousIndex];
+  if (previousChapter && index > chapterIndex(previousChapter.id) && (!chapter.cat || chapter.cat === previousChapter.cat)) {
     animatePawprints(previousChapter.id, chapter.id);
   }
-  if (chapter.id === 'flight' && view === 'atlantic') runFlight();
+  if (!guided && chapter.id === 'flight' && view === 'atlantic') runFlight();
 }
 
 function showMapBoard() {
@@ -316,34 +337,98 @@ function closePostcard() {
 }
 
 function setPlayer(state) {
-  clearTimeout(tourTimer);
+  cancelAnimationFrame(tourFrame);
   player = state;
+  if (state !== 'playing') {
+    playAttempt = undefined;
+    soundtrack.pause();
+  }
+  if (state === 'idle') {
+    silentFrom = undefined;
+    silentElapsed = 0;
+    playStatus.textContent = '';
+  }
   playButton.firstElementChild.textContent = state === 'playing' ? 'Ⅱ' : '▶';
   playLabel.textContent = { playing: copy.pause, ended: copy.replay }[state] ?? copy.play;
 }
 
-function scheduleNext() {
-  tourTimer = setTimeout(() => {
-    if (selected === chapters.length - 1) {
-      setPlayer('ended');
-      return;
-    }
-    select(selected + 1, {updateUrl: false});
-    scheduleNext();
-  }, 7000);
+function updateTour() {
+  const silent = silentFrom !== undefined;
+  const elapsed = silent ? silentElapsed + (performance.now() - silentFrom) / 1000 : soundtrack.currentTime;
+  const cueIndex = silent
+    ? Math.min(Math.floor(elapsed / 7), tourCues.length - 1)
+    : tourCues.findLastIndex(([seconds]) => seconds <= elapsed);
+  const index = chapterIndex(tourCues[cueIndex][1]);
+  if (index !== selected) select(index, {updateUrl: false, guided: true});
+  if (cueIndex === flightCue && !reducedMotion.matches) {
+    const began = silent ? flightCue * 7 : tourCues[flightCue][0];
+    const duration = silent ? 7 : tourCues[flightCue + 1][0] - began;
+    flightProgress = 0.10 + Math.min((elapsed - began) / duration, 1) * 0.85;
+    draw();
+  }
+  if (silent && elapsed >= silentDuration) setPlayer('ended');
+}
+
+function tourTick() {
+  if (player !== 'playing') return;
+  updateTour();
+  if (player === 'playing') tourFrame = requestAnimationFrame(tourTick);
+}
+
+function pauseTour() {
+  if (silentFrom !== undefined) silentElapsed += (performance.now() - silentFrom) / 1000;
+  setPlayer('paused');
+}
+
+function playWithoutSound() {
+  // Keep the current postcard when playback fails partway through the song.
+  const currentCue = tourCues.findIndex(([, id]) => id === chapters[selected].id);
+  silentElapsed = Math.max(currentCue, 0) * 7;
+  silentFrom = performance.now();
+  playStatus.textContent = copy.audioUnavailable;
 }
 
 playButton.addEventListener('click', () => {
   if (player === 'playing') {
-    setPlayer('paused');
+    pauseTour();
     return;
   }
   const restart = player !== 'paused';
+  if (restart) {
+    silentFrom = undefined;
+    silentElapsed = 0;
+    playStatus.textContent = '';
+    soundtrack.currentTime = 0;
+    select(chapterIndex(tourCues[0][1]), {updateUrl: false, guided: true});
+  }
   setPlayer('playing');
   postcardOrigin = playButton;
-  if (restart) select(0, {updateUrl: false});
+  if (silentFrom !== undefined) {
+    silentFrom = performance.now();
+  } else {
+    const attempt = soundtrack.play();
+    playAttempt = attempt;
+    attempt.catch(() => {
+      if (playAttempt === attempt && silentFrom === undefined) playWithoutSound();
+    });
+  }
   showMapBoard();
-  scheduleNext();
+  tourTick();
+});
+
+soundtrack.addEventListener('ended', () => {
+  if (player !== 'playing' || silentFrom !== undefined || !soundtrack.ended) return;
+  updateTour();
+  setPlayer('ended');
+});
+soundtrack.addEventListener('pause', () => {
+  if (player === 'playing' && silentFrom === undefined && soundtrack.paused && !soundtrack.ended && !soundtrack.error) pauseTour();
+});
+soundtrack.addEventListener('error', () => {
+  if (player === 'playing' && silentFrom === undefined) playWithoutSound();
+});
+window.addEventListener('pagehide', () => {
+  if (player === 'playing') pauseTour();
 });
 
 for (const button of viewButtons) {

@@ -142,6 +142,8 @@ ${preview ? '<meta name="robots" content="noindex">' : ''}
         </div>
         <button class="play" type="button" data-play hidden><span aria-hidden="true">▶</span> <span data-play-label>${copy.play}</span></button>
       </div>
+      <audio data-soundtrack preload="none" src="assets/the-cats-of-meow-ah-beat.mp3"></audio>
+      <p class="play-status" data-play-status role="status"></p>
       <div class="map-board" data-map-board>
         <div class="map" data-map data-view-name="atlantic">
           <div class="map-art" aria-hidden="true"></div>

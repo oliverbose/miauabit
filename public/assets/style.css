@@ -60,6 +60,8 @@ h1 { margin:0; font-size:clamp(2.65rem, 5.35vw, 5.2rem); letter-spacing:-.059em;
 .views button:hover:not([aria-pressed=true]) { background:#f2e6d0; }
 .play { background:var(--rust); color:var(--cream); padding-inline:1rem; }
 .play:hover { background:var(--rust-dark); }
+.play-status { margin:0 0 .65rem; font-size:.9rem; }
+.play-status:empty { margin:0; }
 .map-board { position:relative; scroll-margin-top:.65rem; }
 .map { position:relative; isolation:isolate; width:100%; aspect-ratio:2; min-height:330px; background:#b2d1bd; border:1px solid #729484; border-radius:12px 16px 11px 16px; overflow:hidden; }
 .map-art, .map-drawing, .map-pawprints, .pins { position:absolute; inset:0; width:100%; height:100%; }

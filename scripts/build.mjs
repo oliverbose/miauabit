@@ -206,7 +206,10 @@ ${footer(lang, copy.siteLine)}
 `;
 }
 
-for (const [lang, copy] of Object.entries(languages)) {
+for (const [lang, language] of Object.entries(languages)) {
+  const copy = cloudflareProduction
+    ? lang === 'de' ? { ...language, domain: 'www.miauabit.de' } : { ...language, other: 'www.miauabit.de' }
+    : language;
   const targets = cloudflarePreview
     ? [[`dist/cloudflare-preview/${lang}`, true]]
     : cloudflareProduction

@@ -59,7 +59,7 @@ export const cloudflarePrivacy = {
     hosting: {
       title: 'Hosting',
       paragraphs: [
-        'Cloudflare, Inc. stellt diese Vorschau über Cloudflare Pages bereit. Beim Abruf verarbeitet Cloudflare die IP-Adresse Ihres Geräts und technische Verkehrsdaten, um die Website auszuliefern und zu schützen.',
+        'Cloudflare, Inc. stellt diese Website über Cloudflare Pages bereit. Beim Abruf verarbeitet Cloudflare die IP-Adresse Ihres Geräts und technische Verkehrsdaten, um die Website auszuliefern und zu schützen.',
       ],
       sources: [['Datenschutzhinweise von Cloudflare', 'https://www.cloudflare.com/de-de/privacypolicy/']],
     },
@@ -69,7 +69,7 @@ export const cloudflarePrivacy = {
     hosting: {
       title: 'Hosting',
       paragraphs: [
-        'Cloudflare, Inc. hosts this preview on Cloudflare Pages. When you visit, Cloudflare processes your device’s IP address and technical traffic data to deliver and protect the website.',
+        'Cloudflare, Inc. hosts this website on Cloudflare Pages. When you visit, Cloudflare processes your device’s IP address and technical traffic data to deliver and protect the website.',
       ],
       sources: [['Cloudflare privacy policy', 'https://www.cloudflare.com/privacypolicy/']],
     },

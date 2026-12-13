@@ -26,10 +26,10 @@ On `main`, open **Actions → Website → Run workflow** and select **production
 
 | Custom domain | Edition | Cloudflare Pages project |
 | --- | --- | --- |
-| `miauabit.de` | German | `miauabit-de` |
+| `www.miauabit.de` | German | `miauabit-de` |
 | `meowabit.de` | English | `meowabit-de` |
 
-For each domain, add a Cloudflare DNS zone and compare the imported records with the STRATO DNS settings. Preserve mail records, including MX, SPF, DKIM and DMARC where present. Set the assigned Cloudflare nameservers at STRATO. Once each zone is active, add the bare domain under **Workers & Pages → project → Custom domains** and wait for HTTPS to become active. [Cloudflare Pages custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/) · [STRATO DNS settings](https://www.strato.de/faq/domains/wie-kann-ich-bei-strato-meine-dns-eintraege-verwalten/)
+For `meowabit.de`, use the Cloudflare DNS zone and the assigned Cloudflare nameservers at STRATO. Add the bare domain under **Workers & Pages → meowabit-de → Custom domains** after the zone activates. For `www.miauabit.de`, keep the nameservers at STRATO and add the subdomain under **Workers & Pages → miauabit-de → Custom domains**. Its CNAME in STRATO points to `miauabit-de.pages.dev`. Verify HTTPS in both projects. [Cloudflare Pages custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/) · [STRATO DNS settings](https://www.strato.de/faq/domains/wie-kann-ich-bei-strato-meine-dns-eintraege-verwalten/)
 
 The production build includes Cloudflare hosting privacy notices and links to the counterpart custom domain. The `preview` target remains the default.
 

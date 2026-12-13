@@ -14,6 +14,7 @@ const albumStops = stops.filter(({id}) => photosByLocation[id]?.length);
 const photos = albumStops.flatMap(({id}) => photosByLocation[id]);
 const photoIndexes = new Map(photos.map(([filename], index) => [filename, index]));
 const cloudflarePreview = process.argv.includes('--cloudflare-preview');
+const cloudflareProduction = process.argv.includes('--cloudflare-production');
 
 function footer(lang, siteLine) {
   const legal = legalCopy[lang];
@@ -28,8 +29,8 @@ function footer(lang, siteLine) {
 
 function renderLegal(lang, copy, page, preview) {
   const legal = legalCopy[lang];
-  const { scope, sections } = cloudflarePreview ? {
-    scope: cloudflarePrivacy[lang].scope,
+  const { scope, sections } = cloudflarePreview || cloudflareProduction ? {
+    scope: cloudflarePreview ? cloudflarePrivacy[lang].scope : legal.scope,
     sections: [cloudflarePrivacy[lang].hosting, ...legal.sections.slice(1)],
   } : legal;
   const { title, file } = legal[page];
@@ -208,7 +209,9 @@ ${footer(lang, copy.siteLine)}
 for (const [lang, copy] of Object.entries(languages)) {
   const targets = cloudflarePreview
     ? [[`dist/cloudflare-preview/${lang}`, true]]
-    : [[`dist/${copy.brand}`, false], [`dist/preview/${lang}`, true]];
+    : cloudflareProduction
+      ? [[`dist/cloudflare-production/${copy.brand}`, false]]
+      : [[`dist/${copy.brand}`, false], [`dist/preview/${lang}`, true]];
   for (const [directory, preview] of targets) {
     await mkdir(directory, { recursive: true });
     await cp('public/assets', directory + '/assets', { recursive: true });

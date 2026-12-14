@@ -80,7 +80,7 @@ function render(lang, copy, preview = false) {
   const other = 'https://' + copy.other + '/';
   const switchTo = preview ? '../' + otherLang + '/' : other;
   const altIndex = lang === 'en' ? 1 : 2;
-  const views = ['atlantic', 'usa', 'berlin'];
+  const views = ['usa', 'atlantic', 'berlin'];
   const photo = (entry) =>
     '<img src="assets/photos/' + entry[0] + '" alt="' + escape(entry[altIndex]) + '" loading="lazy" decoding="async">';
   const photoLink = (entry) =>
@@ -126,7 +126,7 @@ ${preview ? '<meta name="robots" content="noindex">' : ''}
   <a class="brand" href="./">${copy.brand}${paw}</a>
   <nav class="languages" aria-label="${lang === 'de' ? 'Sprache' : 'Language'}">
     <span aria-current="page">${lang.toUpperCase()}</span>
-    <a data-language href="${switchTo}" lang="${otherLang}" hreflang="${otherLang}" aria-label="${copy.otherLanguage}">${otherLang.toUpperCase()}</a>
+    <a href="${switchTo}" lang="${otherLang}" hreflang="${otherLang}" aria-label="${copy.otherLanguage}">${otherLang.toUpperCase()}</a>
   </nav>
 </header>
 <main class="shell">

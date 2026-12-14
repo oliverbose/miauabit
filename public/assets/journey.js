@@ -17,8 +17,6 @@ const playButton = document.querySelector('[data-play]');
 const playLabel = playButton.querySelector('[data-play-label]');
 const soundtrack = document.querySelector('[data-soundtrack]');
 const playStatus = document.querySelector('[data-play-status]');
-const languageLink = document.querySelector('[data-language]');
-const baseLanguageUrl = languageLink.href;
 const steps = [...document.querySelectorAll('[data-step]')];
 
 const positions = {
@@ -306,7 +304,6 @@ function select(index, { updateUrl = true, keepView = false, openPostcard = true
   steps[1].disabled = index === chapters.length - 1;
   const hash = '#' + chapter.id;
   if (updateUrl && location.hash !== hash) history.pushState(null, '', hash);
-  languageLink.href = baseLanguageUrl + hash;
   renderMap(keepView ? view : chapter.view);
   const previousChapter = guided && chapter.id === 'brooklyn' && chapters[previousIndex]?.id === 'vermont'
     ? chapters[chapterIndex(start)]

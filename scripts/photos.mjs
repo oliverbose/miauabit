@@ -87,7 +87,6 @@ export const photosByLocation = {
     ['PXL_20220820_183536200.webp', 'Jacques and Xena sitting together at a screened window', 'Jacques und Xena sitzen gemeinsam an einem Fenster mit Fliegengitter'],
   ],
   friedrichshain: [
-    ['PXL_20221113_204051362.webp', 'Xena curled up on a sheet of paper on the floor', 'Xena liegt zusammengerollt auf einem Blatt Papier auf dem Boden'],
     ['PXL_20221116_211508423~2.webp', 'Jacques sitting next to Xena, who is tucked into a felt cave', 'Jacques sitzt neben Xena, die in einer Filzhöhle liegt'],
     ['PXL_20230618_193152343.webp', 'Xena in a basket on a windowsill with Jacques on the other side of the glass', 'Xena sitzt in einem Korb auf der Fensterbank, Jacques auf der anderen Seite der Scheibe'],
     ['PXL_20230817_144252857.webp', 'Jacques and Xena sitting on opposite sides of a doorway', 'Jacques und Xena sitzen auf gegenüberliegenden Seiten eines Türdurchgangs'],
@@ -112,8 +111,6 @@ export const photosByLocation = {
     ['PXL_20250506_223915341.webp', 'Xena looking up from a pale rug', 'Xena schaut von einem hellen Teppich nach oben'],
     ['PXL_20250507_141759688.webp', 'Jacques sitting inside an open cardboard box', 'Jacques sitzt in einem offenen Pappkarton'],
     ['PXL_20250508_095538842.webp', 'Xena sprawled across a light-colored sofa cushion', 'Xena liegt ausgestreckt auf einem hellen Sofakissen'],
-    ['PXL_20250519_205520949.webp', 'Jacques and Xena lounging beneath a television showing a cartoon', 'Jacques und Xena liegen unter einem Fernseher, auf dem ein Zeichentrickfilm läuft'],
-    ['PXL_20250519_205524658.webp', 'Jacques and Xena in front of a television showing a cartoon car', 'Jacques und Xena liegen vor einem Fernseher, auf dem ein gezeichnetes Auto zu sehen ist'],
     ['PXL_20250520_052029233.webp', 'Xena curled on white bedding with her tail stretched out', 'Xena liegt zusammengerollt auf weißer Bettwäsche und streckt den Schwanz aus'],
     ['PXL_20250523_163051545.webp', 'Close-up of Jacques looking up with wide eyes', 'Nahaufnahme von Jacques, der mit großen Augen nach oben schaut'],
     ['PXL_20250708_113649094.webp', 'Xena inspecting the space between open bags on the floor', 'Xena erkundet den Platz zwischen offenen Taschen auf dem Boden'],

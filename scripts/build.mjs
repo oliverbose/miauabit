@@ -75,6 +75,7 @@ ${footer(lang, copy.siteLine)}
 }
 
 function render(lang, copy, preview = false) {
+  const captionLabel = lang === 'de' ? 'Englische Lieduntertitel' : 'English song captions';
   const otherLang = lang === 'de' ? 'en' : 'de';
   const home = 'https://' + copy.domain + '/';
   const other = 'https://' + copy.other + '/';
@@ -141,7 +142,10 @@ ${preview ? '<meta name="robots" content="noindex">' : ''}
         <div class="views" hidden role="group" aria-label="${copy.map}">
           ${views.map((view) => `<button type="button" data-view="${view}" aria-pressed="${view === 'atlantic'}">${copy[view]}</button>`).join('')}
         </div>
-        <button class="play" type="button" data-play hidden><span aria-hidden="true">▶</span> <span data-play-label>${copy.play}</span></button>
+        <div class="playback" hidden>
+          <button class="play" type="button" data-play><span aria-hidden="true">▶</span> <span data-play-label>${copy.play}</span></button>
+          <button class="cc" type="button" aria-pressed="false" aria-label="${captionLabel}" title="${captionLabel}">CC</button>
+        </div>
       </div>
       <audio data-soundtrack preload="none" src="assets/the-cats-of-meow-ah-beat.mp3"></audio>
       <p class="play-status" data-play-status role="status"></p>
@@ -152,6 +156,7 @@ ${preview ? '<meta name="robots" content="noindex">' : ''}
           <div class="map-pawprints" aria-hidden="true"></div>
           <template id="map-pawprint">${paw}</template>
           <div class="pins"></div>
+          <div class="lyrics" lang="en" hidden></div>
           <span class="map-note">${copy.distant}</span>
         </div>
         <div class="postcard-overlay" data-postcards>

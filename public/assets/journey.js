@@ -1,3 +1,5 @@
+import { lyrics } from './lyrics.js';
+
 const { copy, chapters, photos, start } = JSON.parse(document.querySelector('#journey-data').textContent);
 const map = document.querySelector('[data-map]');
 const mapBoard = document.querySelector('[data-map-board]');
@@ -14,6 +16,8 @@ const stationLinks = [...document.querySelectorAll('.timeline [data-stop]')];
 const currentStop = document.querySelector('[data-current-stop]');
 const viewButtons = [...document.querySelectorAll('[data-view]')];
 const playButton = document.querySelector('[data-play]');
+const captions = document.querySelector('.cc');
+const lyric = map.querySelector('.lyrics');
 const playLabel = playButton.querySelector('[data-play-label]');
 const soundtrack = document.querySelector('[data-soundtrack]');
 const playStatus = document.querySelector('[data-play-status]');
@@ -206,7 +210,8 @@ function renderMap(nextView) {
   map.dataset.viewName = view;
   for (const button of viewButtons) button.setAttribute('aria-pressed', button.dataset.view === view);
   const activeId = chapters[selected].id;
-  const activeX = positions[view][activeId]?.[0] ?? 0;
+  const [activeX, activeY] = positions[view][activeId] ?? [0, 0];
+  lyric.classList.toggle('at-top', activeY > 58);
   mapBoard.dataset.postcardSide = activeX < 50 ? 'right' : 'left';
   const currentPins = new Map([...pins.children].map((pin) => [pin.dataset.stop, pin]));
   for (const [id, [x, y, placement]] of Object.entries(positions[view])) {
@@ -333,6 +338,22 @@ function closePostcard() {
   postcardOrigin = undefined;
 }
 
+function updateLyrics() {
+  const active = (player === 'playing' || player === 'paused') && silentFrom === undefined;
+  const line = active && captions.getAttribute('aria-pressed') === 'true'
+    ? lyrics.findLast(([start]) => start <= soundtrack.currentTime)?.[1] ?? ''
+    : '';
+  if (lyric.textContent === line) return;
+  lyric.textContent = line;
+  lyric.hidden = !line;
+}
+
+captions.addEventListener('click', () => {
+  captions.setAttribute('aria-pressed', captions.getAttribute('aria-pressed') !== 'true');
+  updateLyrics();
+});
+soundtrack.addEventListener('seeked', updateLyrics);
+
 function setPlayer(state) {
   cancelAnimationFrame(tourFrame);
   player = state;
@@ -345,11 +366,13 @@ function setPlayer(state) {
     silentElapsed = 0;
     playStatus.textContent = '';
   }
+  updateLyrics();
   playButton.firstElementChild.textContent = state === 'playing' ? 'Ⅱ' : '▶';
   playLabel.textContent = { playing: copy.pause, ended: copy.replay }[state] ?? copy.play;
 }
 
 function updateTour() {
+  updateLyrics();
   const silent = silentFrom !== undefined;
   const elapsed = silent ? silentElapsed + (performance.now() - silentFrom) / 1000 : soundtrack.currentTime;
   const cueIndex = silent
@@ -518,6 +541,6 @@ if (dialog && typeof dialog.showModal === 'function') {
 }
 restoreChapter();
 closePostcardButton.hidden = false;
-playButton.hidden = false;
+document.querySelector('.playback').hidden = false;
 document.querySelector('.views').hidden = false;
 document.querySelector('.story-controls').hidden = false;

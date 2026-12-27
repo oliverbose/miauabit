@@ -29,6 +29,7 @@ Keep this file up to date with project decisions made in chat. Update the curren
 - Lay out the desktop timeline horizontally. On smaller screens, wind the shared route through alternating rows after Petworth. Keep the two starting paths distinguishable in both layouts.
 - Animate pawprints only when moving forward along a cat’s route or the shared route. Respect the browser’s reduced-motion setting.
 - Keep the postcard photos connected to the family album viewer. Keep stop links shareable and carry the selected stop across the German and English editions.
+- Offer optional English song captions over the map in both editions. Keep the lyrics synchronized to the published recording via the audio playback position.
 
 ## Project history
 

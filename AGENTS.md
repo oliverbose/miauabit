@@ -24,6 +24,7 @@ Keep this file up to date with project decisions made in chat. Update the curren
 
 ## Journey layout
 
+- On phones, align the introduction, Moabit stamp, map views and playback controls with the map edges. Place the cat illustration to the right of the headline.
 - Keep the timeline beneath the map. Jacques starts in Takoma. Xena starts in North Carolina and travels through Bethesda. The two paths merge at Petworth and continue together through Brooklyn, Vermont, the Atlantic crossing, Friedrichshain, and Moabit. Brooklyn and Vermont are side trips from Petworth.
 - Clicking a map pin or timeline station opens its postcard inside the map frame. On desktop, dock the card opposite the selected pin. On smaller screens, overlap the lower edge of the map so the station and the full postcard can be read together. A close button and Escape dismiss the postcard.
 - Lay out the desktop timeline horizontally. On smaller screens, wind the shared route through alternating rows after Petworth. Keep the two starting paths distinguishable in both layouts.
